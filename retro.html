@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro RPG Professor Intro</title>
+    <style>
+        /* ========================================
+           RESET & BASE STYLES
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #eee;
+            overflow-x: hidden;
+        }
+
+        /* ========================================
+           SCROLL CONTAINER (400vh tall)
+           ======================================== */
+        .scroll-container {
+            height: 400vh;
+            position: relative;
+            background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        }
+
+        /* ========================================
+           FULL-WIDTH GAME SCREEN
+           ======================================== */
+        .game-screen {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            /* overflow: hidden; */
+            z-index: 10;
+        }
+
+        /* ========================================
+           BACKGROUND LAYER (SCROLLING HORIZONTALLY)
+           ======================================== */
+        .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 300%; /* Wide enough for horizontal scroll */
+            height: 100%;
+            background-image: url('https://t4.ftcdn.net/jpg/08/77/17/19/240_F_877171986_zdZyjGpckBq69FGfT0AiHZyhAAELHLZE.jpg');
+            background-size: contain;
+            background-position: center;
+            background-repeat: repeat-x !important;
+            transition: transform 0.1s linear;
+        }
+
+        /* ========================================
+           PROFESSOR SPRITE (STATIONARY)
+           ======================================== */
+        .professor-container {
+            position: absolute;
+            bottom: 20px;
+            /* background-image: url('https://www.pngall.com/wp-content/uploads/13/Vegeta-PNG-Images.png'); */
+            left: 50;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 250px;
+            z-index: 20;
+            /* No animation - stays fixed */
+        }
+
+        /* ========================================
+           TEXT BOX (RPG-style dialogue)
+           ======================================== */
+        .text-box {
+    border: 12px solid #000;
+    position: absolute;
+    background-color: #fff;
+    right: 0;
+    transform: translateX(-50%);
+    width: 250px;
+    bottom: 150px;
+    height: 250px;
+    z-index: 20;
+        }
+
+        .text-box::before {
+            content: '▼';
+            position: absolute;
+            bottom: 8px;
+            right: 15px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* ========================================
+           SCROLL INDICATOR
+           ======================================== */
+        .scroll-indicator {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #fff;
+            color: #fff;
+            font-size: 14px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* ========================================
+           REDUCED MOTION SUPPORT
+           ======================================== */
+        @media (prefers-reduced-motion: reduce) {
+            .background-layer {
+                transition: opacity 0.5s ease-out !important;
+                transform: none !important;
+            }
+        }
+
+        /* ========================================
+           RESPONSIVE DESIGN
+           ======================================== */
+        @media (max-width: 700px) {
+            .professor-container {
+                width: 150px;
+                height: 190px;
+            }
+
+            .text-box {
+                font-size: 16px;
+                padding: 15px;
+                bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scroll progress indicator -->
+    <div class="scroll-indicator" id="scrollIndicator">
+        Scroll Progress: 0%
+    </div>
+
+    <!-- Main scroll container (400vh tall) -->
+    <div class="scroll-container">
+        <!-- Full-width game screen -->
+        <div class="game-screen">
+            <!-- Background image - scrolls horizontally -->
+            <div class="background-layer" id="background"></div>
+
+            <!-- Professor sprite container (STATIONARY) -->
+            <div class="professor-container" id="professor">
+                <!-- Professor SVG (pixel-art style) -->
+                 <img src="https://www.pngall.com/wp-content/uploads/13/Vegeta-PNG-Images.png" alt="Professor Sprite" style="width:100%; height:100%;">
+            </div>
+
+            <!-- RPG-style text box -->
+            <div class="text-box" id="textBox">
+                Sup, You Dumbass! I told you, This was better...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================
+           SCROLL-DRIVEN ANIMATION ENGINE
+           ======================================== */
+        
+        // Check for reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        
+        // Get DOM elements
+        const scrollContainer = document.querySelector('.scroll-container');
+        const background = document.getElementById('background');
+        const textBox = document.getElementById('textBox');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        
+        // Dialogue text for different scroll stages
+        const dialogues = [
+            "Sup, You Dumbass! I told you, This was better...",
+            "but you shithead used Ai to build this...",
+            "While I, well you aint dealing with an average saiyan anymore...",
+            "I have rose above and built this shit on my own...",
+            "Its my Sayain PRIDDEEE!"
+        ];
+        
+        // Current animation frame request
+        let ticking = false;
+        
+        /**
+         * Calculate scroll progress (0 to 1) based on scroll position
+         * @returns {number} Progress value between 0 and 1
+         */
+        function calculateScrollProgress() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const scrollHeight = scrollContainer.offsetHeight - window.innerHeight;
+            return Math.max(0, Math.min(1, scrollTop / scrollHeight));
+        }
+        
+        /**
+         * Update all animations based on scroll progress
+         * @param {number} progress - Scroll progress (0-1)
+         */
+        function updateAnimations(progress) {
+            // Update scroll indicator
+            scrollIndicator.textContent = `Scroll Progress: ${Math.round(progress * 100)}%`;
+            
+            if (!prefersReducedMotion) {
+                // BACKGROUND HORIZONTAL SCROLL (left to right)
+                // Background scrolls from 0% to -200% (moves left, revealing more on right)
+                const bgTranslate = -(progress * 50);
+                background.style.transform = `translateX(${bgTranslate}%)`;
+            }
+            
+            // UPDATE DIALOGUE TEXT based on progress
+            const dialogueIndex = Math.min(
+                dialogues.length - 1,
+                Math.floor(progress * dialogues.length)
+            );
+            if (textBox.textContent !== dialogues[dialogueIndex]) {
+                textBox.textContent = dialogues[dialogueIndex];
+            }
+        }
+        
+        /**
+         * Request animation frame handler
+         */
+        function onScroll() {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const progress = calculateScrollProgress();
+                    updateAnimations(progress);
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }
+        
+        // Attach scroll listener (lightweight, only sets flag)
+        window.addEventListener('scroll', onScroll, { passive: true });
+        
+        // Initial update on page load
+        window.addEventListener('load', () => {
+            const progress = calculateScrollProgress();
+            updateAnimations(progress);
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            const progress = calculateScrollProgress();
+            updateAnimations(progress);
+        }, { passive: true });
+        
+        /* ========================================
+           ACCESSIBILITY: Reduced Motion Handling
+           ======================================== */
+        if (prefersReducedMotion) {
+            console.log('Reduced motion preference detected - horizontal scroll disabled');
+        }
+    </script>
+</body>
+</html>
