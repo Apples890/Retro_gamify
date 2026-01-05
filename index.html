@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retro RPG Professor Intro</title>
+    <title>Some Shady Site you Clicked</title>
     <style>
         /* ========================================
            RESET & BASE STYLES
@@ -51,7 +52,8 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 300%; /* Wide enough for horizontal scroll */
+            width: 300%;
+            /* Wide enough for horizontal scroll */
             height: 100%;
             background-image: url('https://t4.ftcdn.net/jpg/08/77/17/19/240_F_877171986_zdZyjGpckBq69FGfT0AiHZyhAAELHLZE.jpg');
             background-size: contain;
@@ -64,12 +66,13 @@
            PROFESSOR SPRITE (STATIONARY)
            ======================================== */
         .professor-container {
+            border: 12px solid #000;
             position: absolute;
-            bottom: 20px;
-            /* background-image: url('https://www.pngall.com/wp-content/uploads/13/Vegeta-PNG-Images.png'); */
-            left: 50;
+            background-color: #fff;
+            right: 0;
             transform: translateX(-50%);
-            width: 200px;
+            width: 250px;
+            bottom: 150px;
             height: 250px;
             z-index: 20;
             /* No animation - stays fixed */
@@ -79,15 +82,17 @@
            TEXT BOX (RPG-style dialogue)
            ======================================== */
         .text-box {
-    border: 12px solid #000;
-    position: absolute;
-    background-color: #fff;
-    right: 0;
-    transform: translateX(-50%);
-    width: 250px;
-    bottom: 150px;
-    height: 250px;
-    z-index: 20;
+            position: absolute;
+            bottom: 0;
+            width: 99%;
+            background: rgba(0, 0, 0, 0.85);
+            border: 10px solid #fff;
+            padding: 40px;
+            font-size: 36px;
+            line-height: 1.4;
+            color: #fff;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+            z-index: 20;
         }
 
         .text-box::before {
@@ -99,8 +104,16 @@
         }
 
         @keyframes blink {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
+
+            0%,
+            49% {
+                opacity: 1;
+            }
+
+            50%,
+            100% {
+                opacity: 0;
+            }
         }
 
         /* ========================================
@@ -147,6 +160,7 @@
         }
     </style>
 </head>
+
 <body>
     <!-- Scroll progress indicator -->
     <div class="scroll-indicator" id="scrollIndicator">
@@ -163,7 +177,8 @@
             <!-- Professor sprite container (STATIONARY) -->
             <div class="professor-container" id="professor">
                 <!-- Professor SVG (pixel-art style) -->
-                 <img src="https://www.pngall.com/wp-content/uploads/13/Vegeta-PNG-Images.png" alt="Professor Sprite" style="width:100%; height:100%;">
+                <img src="https://www.pngall.com/wp-content/uploads/13/Vegeta-PNG-Images.png" alt="Professor Sprite"
+                    style="width:100%; height:100%;">
             </div>
 
             <!-- RPG-style text box -->
@@ -177,16 +192,16 @@
         /* ========================================
            SCROLL-DRIVEN ANIMATION ENGINE
            ======================================== */
-        
+
         // Check for reduced motion preference
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        
+
         // Get DOM elements
         const scrollContainer = document.querySelector('.scroll-container');
         const background = document.getElementById('background');
         const textBox = document.getElementById('textBox');
         const scrollIndicator = document.getElementById('scrollIndicator');
-        
+
         // Dialogue text for different scroll stages
         const dialogues = [
             "Sup, You Dumbass! I told you, This was better...",
@@ -195,10 +210,10 @@
             "I have rose above and built this shit on my own...",
             "Its my Sayain PRIDDEEE!"
         ];
-        
+
         // Current animation frame request
         let ticking = false;
-        
+
         /**
          * Calculate scroll progress (0 to 1) based on scroll position
          * @returns {number} Progress value between 0 and 1
@@ -208,7 +223,7 @@
             const scrollHeight = scrollContainer.offsetHeight - window.innerHeight;
             return Math.max(0, Math.min(1, scrollTop / scrollHeight));
         }
-        
+
         /**
          * Update all animations based on scroll progress
          * @param {number} progress - Scroll progress (0-1)
@@ -216,14 +231,14 @@
         function updateAnimations(progress) {
             // Update scroll indicator
             scrollIndicator.textContent = `Scroll Progress: ${Math.round(progress * 100)}%`;
-            
+
             if (!prefersReducedMotion) {
                 // BACKGROUND HORIZONTAL SCROLL (left to right)
                 // Background scrolls from 0% to -200% (moves left, revealing more on right)
                 const bgTranslate = -(progress * 50);
                 background.style.transform = `translateX(${bgTranslate}%)`;
             }
-            
+
             // UPDATE DIALOGUE TEXT based on progress
             const dialogueIndex = Math.min(
                 dialogues.length - 1,
@@ -233,7 +248,7 @@
                 textBox.textContent = dialogues[dialogueIndex];
             }
         }
-        
+
         /**
          * Request animation frame handler
          */
@@ -247,22 +262,22 @@
                 ticking = true;
             }
         }
-        
+
         // Attach scroll listener (lightweight, only sets flag)
         window.addEventListener('scroll', onScroll, { passive: true });
-        
+
         // Initial update on page load
         window.addEventListener('load', () => {
             const progress = calculateScrollProgress();
             updateAnimations(progress);
         });
-        
+
         // Handle window resize
         window.addEventListener('resize', () => {
             const progress = calculateScrollProgress();
             updateAnimations(progress);
         }, { passive: true });
-        
+
         /* ========================================
            ACCESSIBILITY: Reduced Motion Handling
            ======================================== */
@@ -271,4 +286,5 @@
         }
     </script>
 </body>
+
 </html>
